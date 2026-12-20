@@ -1,6 +1,6 @@
 import fastify from "fastify"
-import linksRoute from "./src/routes/links.js";
-import redirectRoute from "./src/routes/redirect.js";
+import linksRoute from "./routes/link.routes.js";
+import redirectRoute from "./routes/redirect.routes.js";
 
 const app = fastify({ logger:  true });
 

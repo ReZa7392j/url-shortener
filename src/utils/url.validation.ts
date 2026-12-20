@@ -1,4 +1,4 @@
-export function isValidUrl(value) {
+export function isValidUrl(value: string) {
     if (typeof value !== 'string') {
         return false
     }

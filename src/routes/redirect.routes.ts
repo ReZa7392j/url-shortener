@@ -1,9 +1,10 @@
-import { LinkStore } from "../db.js"
+import type { FastifyInstance } from "fastify";
+import { LinkStore } from "../config/db.js"
 
 const links = new LinkStore();
 
-export default async function redirectRoute(app, options) {
-    app.get('/:code', async (request, reply) => {
+export default async function redirectRoute(app: FastifyInstance) {
+    app.get<{ Params: { code: string }}>('/:code', async (request, reply) => {
         const { code } = request.params;
 
         if (!code || typeof code !== 'string' || !/^[a-zA-Z0-9_-]{8}$/.test(code)) {

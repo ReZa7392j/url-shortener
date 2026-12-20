@@ -1,6 +1,19 @@
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
+
+type Link = {
+    code: string;
+    url: string;
+    createdAt: string;
+}
 
 export class LinkStore {
+    private readonly db: DatabaseSync;
+    private readonly insertStmt: StatementSync;
+    private readonly listStmt: StatementSync;
+    private readonly getStmt: StatementSync;
+    private readonly updateStmt: StatementSync;
+    private readonly deleteStmt: StatementSync;
+
     constructor(path = "data.db") {
         this.db = new DatabaseSync(path);
         this.db.exec(`
@@ -17,24 +30,24 @@ export class LinkStore {
         this.updateStmt = this.db.prepare('UPDATE links SET url = ? WHERE code = ?')
         this.deleteStmt = this.db.prepare('DELETE FROM links WHERE code = ?')
     }
-    insert(code, url) {
+    insert(code: string, url: string) {
         const result = this.insertStmt.run(code, url)
         return result.lastInsertRowid
     }
 
-    getAll() {
-        return this.listStmt.all()
+    getAll(): Link[] {
+        return this.listStmt.all() as Link[];
     }
 
-    get(code) {
-        return this.getStmt.get(code)
+    get(code: string): Link | undefined {
+        return this.getStmt.get(code) as Link | undefined;
     }
 
-    update(code, url) {
-        return this.updateStmt.run(url, code)
+    update(code: string, url: string): boolean {
+        return this.updateStmt.run(url, code).changes > 0;
     }
 
-    delete(code) {
+    delete(code: string) {
         return this.deleteStmt.run(code)
     }
 }

@@ -1,11 +1,12 @@
-import { LinkStore } from "../db.js"
-import { isValidUrl } from "../models/url.validation.js"
+import type { FastifyInstance } from "fastify"
+import { LinkStore } from "../config/db.js"
+import { isValidUrl } from "../utils/url.validation.js"
 import { randomBytes } from "node:crypto"
 
 const links = new LinkStore()
 
-export default async function linksRoute(app, options) {
-        app.post('/', async (request, reply) => {
+export default async function linksRoute(app: FastifyInstance) {
+        app.post<{ Body: { url: string }}>('/', async (request, reply) => {
         const { url } = request.body ?? {};
         
         if (!url) {
@@ -45,7 +46,7 @@ export default async function linksRoute(app, options) {
         })
     })
 
-    app.get('/:code', async (request, reply) => {
+    app.get<{ Params: { code: string }}>('/:code', async (request, reply) => {
         const { code } = request.params;
         const result = links.get(code)
 
@@ -61,14 +62,12 @@ export default async function linksRoute(app, options) {
         })
     })
 
-    app.patch('/:code', async (request, reply) => {
+    app.patch<{ Params: { code: string }, Body: { url: string }}>('/:code', async (request, reply) => {
         const { code } = request.params
         const { url } = request.body
 
-        const result = links.update(code, url)
-
-        if (result.changes === 0) return reply.code(404).send({
-            error: "Not found"
+        if (!links.update(code, url)) return reply.code(404).send({
+            error: "Not Found"
         })
 
         return reply.code(200).send({
@@ -77,13 +76,11 @@ export default async function linksRoute(app, options) {
         })
     })
     
-    app.delete('/:code', async (request, reply) => {
+    app.delete<{ Params: { code: string }}>('/:code', async (request, reply) => {
         const { code } = request.params
 
-        const result = links.delete(code)
-
-        if (result.changes === 0) return reply.code(404).send({
-            error: "Not found"
+        if (!links.delete(code)) return reply.code(404).send({
+            error: "Not Found"
         })
 
         return reply.code(204).send();
