@@ -4,6 +4,16 @@ import redirectRoute from "./routes/redirect.routes.js";
 
 const app = fastify({ logger:  true });
 
+app.addHook("onRequest", async (request, reply) => {
+    reply.headers({
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+        "Strict-Transport-Security": "max-age=15552000; includeSubDomains",
+    });
+});
+
 app.register(redirectRoute)
 app.register(linksRoute, { prefix: "/links"})
 
