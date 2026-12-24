@@ -4,14 +4,16 @@
   "description": "Make long URL's, short.",
   "main": "dist/app.js",
   "scripts": {
-    "dev": "tsx watch src/app.ts",
+    "dev": "tsx watch --env-file=.env src/app.ts",
     "build": "tsc",
-    "start": "node dist/app.js"
+    "start": "node --env-file=.env dist/app.js"
   },
   "author": "reza7392j",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
     "fastify": "^5.12.10"
   },
   "devDependencies": {

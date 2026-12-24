@@ -51,3 +51,5 @@ export class LinkStore {
         return this.deleteStmt.run(code)
     }
 }
+
+export const links = new LinkStore()

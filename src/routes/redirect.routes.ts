@@ -1,13 +1,42 @@
 import type { FastifyInstance } from "fastify";
-import { LinkStore } from "../config/db.js"
-
-const links = new LinkStore();
+import { links } from "../config/db.js"
 
 export default async function redirectRoute(app: FastifyInstance) {
-    app.get<{ Params: { code: string }}>('/:code', async (request, reply) => {
+    app.get<{ Params: { code: string }}>('/:code',{
+        schema: {
+            tags: ["links"],
+            summary: "Redirect to the original link",
+            params: {
+                type: "object",
+                properties: { code: { type: "string" }},
+                required: ["code"],
+            },
+            response: {
+                302: {
+                    type: "null",
+                    description: "Redirect to the original URL"
+                },
+                400: {
+                    type: "object",
+                    description: "Invalid code",
+                    properties: {
+                        error: { type: "string" },
+                        message: { type: "string" }
+                    },
+                },
+                404: {
+                    type: "object",
+                    description: "Link not found",
+                    properties: {
+                        error: { type: "string" }
+                    }
+                }
+            }
+        }
+    }, async (request, reply) => {
         const { code } = request.params;
 
-        if (!code || typeof code !== 'string' || !/^[a-zA-Z0-9_-]{8}$/.test(code)) {
+        if ( !/^[a-zA-Z0-9_-]{8}$/.test(code) ) {
             return reply.code(400).send({
                 error: "Invalid Code"
             })
